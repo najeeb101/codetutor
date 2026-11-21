@@ -233,9 +233,11 @@ prod-demo-down: prod-env  ## stop the demo API (its database is kept)
 	$(PROD) --profile demo stop demo-api
 
 # The AI tutor in the stack (Deploy Step 4): Ollama on the CPU, no GPU, no data leaves the machine.
+# Or TUTOR_MODEL=groq/<model> + GROQ_API_KEY in .env.prod: hints from Groq (the prompt leaves the
+# machine), Ollama only embeds the note search.
 # Without it (prod-up), the tutor worker runs with TUTOR_MODE=teacher: the teacher's hints only.
 # Leave TUTOR_MODE out of .env.prod: these two targets choose it.
-prod-tutor-up: prod-env  ## pull the models (first time: 1-5 GB), embed the course notes, switch hints to the AI tutor
+prod-tutor-up: prod-env  ## pull the models (first time: 1-5 GB; only the embedder for groq/), embed the course notes, switch hints to the AI tutor
 	$(PROD) --profile tutor up -d --wait ollama
 	$(PROD) --profile tutor --profile tutor-data run --rm tutor-models
 	$(PROD) --profile tutor --profile tutor-data run --rm tutor-notes

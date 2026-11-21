@@ -1,7 +1,7 @@
-"""Talk to models over HTTP: chat models (Ollama, Gemini) and embedding models (Ollama).
+"""Talk to models over HTTP: chat models (Ollama, Gemini, Groq) and embedding models (Ollama).
 
-Both providers accept the OpenAI "chat completions" format, so one client covers both; only the
-base URL and the API key differ. Ollama also serves OpenAI-style "/embeddings" (Week 4: the
+All providers accept the OpenAI "chat completions" format, so one client covers them all; only
+the base URL and the API key differ. Ollama also serves OpenAI-style "/embeddings" (Week 4: the
 tutor's search). Standard library only (urllib + json): no SDK and no LiteLLM (decision
 2026-10-01). Used by the evals (Week 2) and the tutor (Week 4).
 
@@ -38,6 +38,13 @@ OLLAMA_BASE_URL = "http://localhost:11434/v1"
 GEMINI_BASE_URL = "https://generativelanguage.googleapis.com/v1beta/openai"
 OLLAMA_URL_ENV = "OLLAMA_BASE_URL"
 GEMINI_KEY_ENV = "GEMINI_API_KEY"
+GROQ_BASE_URL = "https://api.groq.com/openai/v1"
+GROQ_KEY_ENV = "GROQ_API_KEY"
+# Providers behind an API key: provider -> (base URL, the environment variable with the key).
+KEYED_PROVIDERS = {
+    "gemini": (GEMINI_BASE_URL, GEMINI_KEY_ENV),
+    "groq": (GROQ_BASE_URL, GROQ_KEY_ENV),
+}
 
 DEFAULT_TIMEOUT_S = 120.0  # the first Ollama call also loads the model into the GPU
 OLLAMA_KEEP_ALIVE = "10m"  # how long keep_loaded() keeps an Ollama model in memory
@@ -433,10 +440,11 @@ def make_client(
     timeout_s: float = DEFAULT_TIMEOUT_S,
     extra_body: dict[str, Any] | None = None,
 ) -> ChatClient:
-    """A client from a spec like "ollama/qwen2.5-coder:1.5b-instruct-fp16" or "gemini/<model>".
+    """A client from a spec like "ollama/qwen2.5-coder:1.5b-instruct-fp16", "gemini/<model>" or
+    "groq/<model>".
 
     The spec is also the client's name (it goes into every EvalRecord). `rpm` limits requests
-    per minute. The Gemini key comes from the GEMINI_API_KEY environment variable.
+    per minute. The keys come from GEMINI_API_KEY and GROQ_API_KEY (KEYED_PROVIDERS).
     """
     provider, _, model = spec.partition("/")
     if not model:
@@ -452,23 +460,26 @@ def make_client(
             min_interval_s=min_interval_s,
             extra_body=extra_body,
         )
-    if provider == "gemini":
-        key = os.environ.get(GEMINI_KEY_ENV, "").strip()
+    if provider in KEYED_PROVIDERS:
+        base_url, key_env = KEYED_PROVIDERS[provider]
+        key = os.environ.get(key_env, "").strip()
         if not key:
             raise ModelConfigError(
-                f"{GEMINI_KEY_ENV} is not set. Put it in .env (see .env.example) and run with "
+                f"{key_env} is not set. Put it in .env (see .env.example) and run with "
                 "`uv run --env-file .env ...`."
             )
         return ChatClient(
             spec,
-            GEMINI_BASE_URL,
+            base_url,
             model,
             api_key=key,
             timeout_s=timeout_s,
             min_interval_s=min_interval_s,
             extra_body=extra_body,
         )
-    raise ValueError(f"unknown provider {provider!r} in {spec!r}: use 'ollama/...' or 'gemini/...'")
+    raise ValueError(
+        f"unknown provider {provider!r} in {spec!r}: use 'ollama/...', 'gemini/...' or 'groq/...'"
+    )
 
 
 def make_embedder(spec: str, *, timeout_s: float = DEFAULT_TIMEOUT_S) -> EmbeddingClient:

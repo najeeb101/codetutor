@@ -29,6 +29,8 @@ from codetutor.evals import (
 from codetutor.evals.clients import (
     GEMINI_BASE_URL,
     GEMINI_KEY_ENV,
+    GROQ_BASE_URL,
+    GROQ_KEY_ENV,
     OLLAMA_URL_ENV,
     EmbedderInfo,
     EmbeddingClient,
@@ -301,6 +303,21 @@ def test_make_client_for_gemini_hides_the_key(monkeypatch: pytest.MonkeyPatch) -
     monkeypatch.setenv(GEMINI_KEY_ENV, KEY)
     client = make_client("gemini/some-flash-model")
     assert client.base_url == GEMINI_BASE_URL
+    assert KEY not in repr(client)
+
+
+def test_make_client_for_groq_needs_a_key(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.delenv(GROQ_KEY_ENV, raising=False)
+    with pytest.raises(ModelConfigError, match=GROQ_KEY_ENV):
+        make_client("groq/some-model")
+
+
+def test_make_client_for_groq(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv(GROQ_KEY_ENV, KEY)
+    client = make_client("groq/some-model", rpm=30)
+    assert client.base_url == GROQ_BASE_URL
+    assert client.model == "some-model"
+    assert client.min_interval_s == 2.0
     assert KEY not in repr(client)
 
 

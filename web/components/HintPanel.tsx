@@ -43,9 +43,10 @@ interface Props {
   code: string; // the editor's code
   graded: Submission | null; // the shown submission, when the editor holds exactly its code
   aiTutor: boolean; // false: TUTOR_MODE=teacher, every hint is the teacher's own (no model)
+  hintsToGroq?: boolean; // true: the tutor's model runs on Groq, so the prompt leaves our server
 }
 
-export function HintPanel({ problem, code, graded, aiTutor }: Props) {
+export function HintPanel({ problem, code, graded, aiTutor, hintsToGroq = false }: Props) {
   const { user, forget } = useUser();
   const [hints, setHints] = useState<Hint[]>([]);
   const [question, setQuestion] = useState("");
@@ -166,10 +167,17 @@ export function HintPanel({ problem, code, graded, aiTutor }: Props) {
                 The tutor gives hints, not answers. It looks at{" "}
                 {graded ? `your submission #${graded.id} and its test results` : "the code in the editor (not tested yet)"}.
               </p>
-              <p className="muted">
-                Hints are made by a small AI model running on this server. Your code is not sent to
-                any other service.
-              </p>
+              {hintsToGroq ? (
+                <p className="muted">
+                  Hints are made by an AI model on Groq&apos;s servers: your code and question are
+                  sent to Groq to make the hint.
+                </p>
+              ) : (
+                <p className="muted">
+                  Hints are made by a small AI model running on this server. Your code is not sent
+                  to any other service.
+                </p>
+              )}
               <label className="question">
                 Your question (optional)
                 <textarea

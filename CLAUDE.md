@@ -861,6 +861,14 @@ Week 1 steps: 0 skeleton → 1 problem format (schema + loader + 3 examples) →
   `make prod-e2e` 11/11 and `make prod-web-e2e` 9/9 with hints on (hint 1.1 s). docs/deploy.md §9.
   History note: on 2026-11-15 the Claude co-author lines were removed from every commit
   (force-push), so commit hashes quoted above no longer match the repository.
+- **Done (2026-11-21): hints from Groq (optional).** `groq/<model>` specs in the model client
+  (`GROQ_API_KEY`, same OpenAI format as Gemini); the tutor worker accepts them, checks the key with
+  a 1-token call at start, keeps only the embedder in Ollama (hybrid note search unchanged); a
+  failed Groq call gives the teacher's hint (fallback). `tutor-models` pulls only the embedder for
+  groq/. The hint panel says code goes to Groq when TUTOR_MODEL is groq/ (web gets TUTOR_MODEL).
+  docs/deploy.md §9 "Hints from Groq". Checked: ruff, 647 tests without Postgres (Docker was off),
+  `make web-check`. **Not yet:** the full `make all` with Postgres, `prod-e2e`, and the guardrail
+  + speed measurement on a Groq model (needs Najeeb's key; no model chosen).
 - **Next action:** **Deploy Step 5** (server: Oracle Cloud Always Free ARM, Caddy HTTPS, DuckDNS, backups, uptime check; run `deploy/install-gvisor.sh`, `SANDBOX_RUNTIME=runsc`, test a spoofed X-Forwarded-For, re-run the tutor benchmark; plan first). Najeeb: needs an Oracle Cloud account. Earlier: the project code is done (Week 8 wrap-up committed). For Najeeb: record the demo
   video with `docs/demo-script.md`; write `docs/notes/week1-8.md` texts ("review" when ready: weeks 1-8);
   answer the check questions; the two open TODOs (`compareValues`, rank-formula AUC test); review the
@@ -1479,6 +1487,12 @@ Week 1 steps: 0 skeleton → 1 problem format (schema + loader + 3 examples) →
   image; `sim_cohort.py load --limit N` for a tiny CI class. Web: shared `DashboardView` /
   `StudentDetailView` with a `View` (api base, page base, needsToken), `/demo` + banner,
   `/demo-api` rewrite. The real `/api/instructor` keeps its shared token (one private owner).
+
+- 2026-11-21: Hints may come from Groq (Najeeb): the CPU benchmark picked no model under 20 s,
+  and Groq's free tier answers fast. Kept optional behind TUTOR_MODEL, not the default: the
+  teacher's hints stay the fallback (no single vendor), the embedder stays local (hybrid search),
+  no new dependency (stdlib client). Trade-off: the hint prompt leaves the server, and the site
+  says so. Guardrail and hint numbers were measured on Qwen in Ollama and must be re-run.
 
 ## Open questions
 (none open; Q16 and Q17 closed 2026-10-10, option A each: keep `httpx`, keep monaco-editor 0.57; both are in ideas.md to re-check.)

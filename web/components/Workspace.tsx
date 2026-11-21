@@ -39,7 +39,15 @@ function gradedFor(current: Submission | null, code: string, problem: Problem): 
   return current;
 }
 
-export function Workspace({ problem, aiTutor }: { problem: Problem; aiTutor: boolean }) {
+export function Workspace({
+  problem,
+  aiTutor,
+  hintsToGroq = false,
+}: {
+  problem: Problem;
+  aiTutor: boolean;
+  hintsToGroq?: boolean;
+}) {
   const { user, forget } = useUser();
   const [code, setCode] = useState(problem.starter_code);
   const [sending, setSending] = useState(false);
@@ -193,6 +201,7 @@ export function Workspace({ problem, aiTutor }: { problem: Problem; aiTutor: boo
         code={code}
         graded={gradedFor(current, code, problem)}
         aiTutor={aiTutor}
+        hintsToGroq={hintsToGroq}
       />
 
       {history.length > 0 && (

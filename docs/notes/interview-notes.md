@@ -803,3 +803,11 @@ weak model safe: it can be slower or less helpful, not unsafe. I also say plainl
 runners are not the real server and the fix-rate eval was not repeated.
 *How I'd say it:* "Write the decision rule before the measurement, so the result can't bend the
 rule. Make the weak option safe by design, and state what the benchmark did not measure."
+
+📌 Groq for hints (2026-11-21). The CPU was too slow for my own rule, so I added Groq as an
+optional hint model, not a rewrite: one more entry in the provider table of my own client, the
+embedder stays local, and every failed Groq call still gives the teacher's hint. The privacy
+cost is real (the student's code leaves the server), so the hint panel says it, and the old
+guardrail numbers don't count for the new model until I measure them again.
+*How I'd say it:* "Add a vendor behind a fallback, say what it costs in privacy, and don't carry
+old measurements over to a new model."

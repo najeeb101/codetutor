@@ -113,9 +113,11 @@ services:
       migrate:
         condition: service_completed_successfully
 
-  # --- The AI tutor (Deploy Step 4): a small model on the CPU, in this stack ---------------------
+  # --- The AI tutor (Deploy Step 4): a small model on the CPU, in this stack, or Groq ----------
   # Profile `tutor`; `make prod-tutor-up` pulls the models, embeds the course notes, starts the
-  # worker. Student code never leaves the machine: Ollama has no published port.
+  # worker. With an ollama/ TUTOR_MODEL student code never leaves the machine (Ollama has no
+  # published port). With a groq/ TUTOR_MODEL the hint prompt, incl. the student's code, goes to
+  # Groq; Ollama then runs only the embedder for the note search.
   ollama:
     # Pinned by digest, amd64 + arm64 (0.40.9 was 17 days old when pinned, 2026-11-09).
     image: ollama/ollama:0.40.9@sha256:5c6707fcf2e1a30cffe2ecb7e315584fc87747c389327e4bc711c4959aa1eecc
@@ -141,7 +143,7 @@ services:
     restart: "no"
     entrypoint: ["sh", "-c"]
     command:
-      - ollama pull "$${TUTOR_MODEL#ollama/}" && ollama pull nomic-embed-text
+      - case "$${TUTOR_MODEL}" in ollama/*) ollama pull "$${TUTOR_MODEL#ollama/}" ;; esac && ollama pull nomic-embed-text
     environment:
       OLLAMA_HOST: http://ollama:11434
       TUTOR_MODEL: ${TUTOR_MODEL:-ollama/qwen2.5-coder:1.5b}
@@ -174,6 +176,7 @@ services:
       OLLAMA_BASE_URL: http://ollama:11434/v1
       TUTOR_MODEL: ${TUTOR_MODEL:-ollama/qwen2.5-coder:1.5b}
       TUTOR_MODE: ${TUTOR_MODE:-teacher}
+      GROQ_API_KEY: ${GROQ_API_KEY:-} # only for a groq/ TUTOR_MODEL
     depends_on:
       ollama:
         condition: service_healthy
@@ -196,6 +199,7 @@ services:
       CODETUTOR_API_URL: http://api:8000
       CODETUTOR_DEMO_API_URL: http://demo-api:8000
       TUTOR_MODE: ${TUTOR_MODE:-teacher} # the hint panel says which kind of hint you get
+      TUTOR_MODEL: ${TUTOR_MODEL:-ollama/qwen2.5-coder:1.5b} # groq/: the panel says code goes to Groq
     ports:
       - "127.0.0.1:${WEB_PORT:-3200}:3000"
     depends_on:

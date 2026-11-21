@@ -171,6 +171,30 @@ can't answer a question). Measured on the laptop 2026-11-15: a hint in 1.1 s, `m
 Leave `TUTOR_MODE` out of `.env.prod`: these targets choose it, so the worker and the UI can't
 disagree. A value other than `ai` or `teacher` stops the worker at start (`settings.tutor_mode`).
 
+### Hints from Groq (added 2026-11-21)
+
+The CPU is too slow for the rule in docs/tutor.md §6 (no model under a 20 s median). Groq
+serves models fast on its own hardware, with a free tier. Set in `.env.prod`:
+
+```
+TUTOR_MODEL=groq/<model>
+GROQ_API_KEY=<from console.groq.com>
+```
+
+then `make prod-tutor-up` as above. Ollama then pulls and runs only `nomic-embed-text`, so the
+note search stays hybrid (docs/tutor.md §2); the hint model is Groq's.
+
+- **Privacy:** the hint prompt (the problem, the student's code and question, and the notes
+  found) goes to Groq. With an `ollama/` model nothing leaves the server. The site must say so.
+- **Failures:** at start the worker asks Groq for one token; a wrong key or model name stops it.
+  After that, a failed call (rate limit, quota, Groq down) gives that student the teacher's hint
+  (`source = fallback`, the error kept in the trace), as for any failed model call.
+- **Free-tier limits** change over time and are per minute and per day: fine for a class of
+  10-15, not a large one. A daily quota error is a fallback too, until it resets.
+- **Not measured yet:** the guardrail (docs/tutor.md §1.2) and the hint numbers (§5) are for
+  the Qwen models in Ollama. Run `scripts/tutor_safety.py` and the speed benchmark on the Groq
+  model before claiming anything about it.
+
 ## 10. The server (Deploy Step 5)
 
 Oracle Cloud Always Free: an Ampere A1 (ARM) VM with Ubuntu 24.04, a free DuckDNS name, Caddy in
