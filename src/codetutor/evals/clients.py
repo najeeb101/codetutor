@@ -46,6 +46,9 @@ KEYED_PROVIDERS = {
     "groq": (GROQ_BASE_URL, GROQ_KEY_ENV),
 }
 
+# Groq sits behind Cloudflare, which refuses Python's default "Python-urllib/3.x" with error
+# 1010 (found 2026-11-21): every request names this client instead.
+USER_AGENT = "codetutor"
 DEFAULT_TIMEOUT_S = 120.0  # the first Ollama call also loads the model into the GPU
 OLLAMA_KEEP_ALIVE = "10m"  # how long keep_loaded() keeps an Ollama model in memory
 DEFAULT_MAX_RETRIES = 4
@@ -242,7 +245,7 @@ class _HttpClient:
     def _post_once(self, base_url: str, path: str, body: dict[str, Any]) -> tuple[bytes, float]:
         """One POST: the raw reply and its latency in ms, or an exception of the right kind."""
         self._wait_for_turn()
-        headers = {"Content-Type": "application/json"}
+        headers = {"Content-Type": "application/json", "User-Agent": USER_AGENT}
         if self._api_key:
             headers["Authorization"] = f"Bearer {self._api_key}"
         request = urllib.request.Request(
