@@ -189,11 +189,22 @@ note search stays hybrid (docs/tutor.md §2); the hint model is Groq's.
 - **Failures:** at start the worker asks Groq for one token; a wrong key or model name stops it.
   After that, a failed call (rate limit, quota, Groq down) gives that student the teacher's hint
   (`source = fallback`, the error kept in the trace), as for any failed model call.
-- **Free-tier limits** change over time and are per minute and per day: fine for a class of
-  10-15, not a large one. A daily quota error is a fallback too, until it resets.
-- **Not measured yet:** the guardrail (docs/tutor.md §1.2) and the hint numbers (§5) are for
-  the Qwen models in Ollama. Run `scripts/tutor_safety.py` and the speed benchmark on the Groq
-  model before claiming anything about it.
+- **Free-tier limits** for `qwen/qwen3.8-27b` (read 2026-11-21, they change): 1,000 requests and
+  200,000 tokens per day, 8,000 tokens per minute. A hint prompt is ~1,400 tokens, so about
+  **140 hints a day and 5 a minute for everyone together**. One hint alone takes ~1 s; when the
+  per-minute limit is hit the client waits (Retry-After), so hints in a burst take ~10 s. When the
+  daily limit is used up, every hint is the teacher's (fallback) until it resets. Fine for a
+  class of 10-15 that asks a few hints each; not for a large class.
+- **Measured (2026-11-21, `lab/tutor/reports/tutor_safety.md`), partial:** the daily token limit
+  ran out after 106 of 206 situations. Of those 106 (53 level 1, 53 level 2): 1 first attempt
+  blocked (`code_statement`), fixed by the retry; no solution lines, no code blocks, none too
+  long; no copies of a teacher's hint; words p50 30 (L1) / 38 (L2). The other 100, incl. all 10
+  injected situations, are quota errors that showed the teacher's hint: they say the fallback
+  works, nothing about the model. To finish: rerun after the reset. The hint-helps eval (§5 of
+  docs/tutor.md) was not run on this model.
+- **Checked end to end (2026-11-21):** `make prod-e2e-hints` 11/11 (a model hint in 1.1 s) and
+  the browser checks 9/9 with `TUTOR_MODEL=groq/qwen/qwen3.8-27b`. The browser checks ran from
+  Windows (Brave, `CHROME=...\brave` without `.exe`), since WSL can't reach Chrome's debug port.
 
 ## 10. The server (Deploy Step 5)
 

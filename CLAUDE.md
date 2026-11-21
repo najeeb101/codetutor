@@ -866,9 +866,13 @@ Week 1 steps: 0 skeleton → 1 problem format (schema + loader + 3 examples) →
   a 1-token call at start, keeps only the embedder in Ollama (hybrid note search unchanged); a
   failed Groq call gives the teacher's hint (fallback). `tutor-models` pulls only the embedder for
   groq/. The hint panel says code goes to Groq when TUTOR_MODEL is groq/ (web gets TUTOR_MODEL).
-  docs/deploy.md §9 "Hints from Groq". Checked: ruff, 647 tests without Postgres (Docker was off),
-  `make web-check`. **Not yet:** the full `make all` with Postgres, `prod-e2e`, and the guardrail
-  + speed measurement on a Groq model (needs Najeeb's key; no model chosen).
+  docs/deploy.md §9 "Hints from Groq". Clients send a User-Agent (Groq's Cloudflare refused
+  Python-urllib, error 1010). Checked: `make all` 918 passed, `prod-e2e` 11/11 (teacher),
+  `prod-e2e-hints` 11/11 and browser checks 9/9 with `groq/qwen/qwen3.8-27b` (hint 1.1 s).
+  Guardrail run partial: Groq's free tier gives 200,000 tokens/day (~140 hints), used up after
+  106 of 206; of those, 1 blocked first attempt (fixed by retry), no solution lines. **Open:**
+  rerun tutor_safety after the reset for the other 100 (incl. the 10 injected); Najeeb rotates
+  the Groq key (it was pasted in a chat).
 - **Next action:** **Deploy Step 5** (server: Oracle Cloud Always Free ARM, Caddy HTTPS, DuckDNS, backups, uptime check; run `deploy/install-gvisor.sh`, `SANDBOX_RUNTIME=runsc`, test a spoofed X-Forwarded-For, re-run the tutor benchmark; plan first). Najeeb: needs an Oracle Cloud account. Earlier: the project code is done (Week 8 wrap-up committed). For Najeeb: record the demo
   video with `docs/demo-script.md`; write `docs/notes/week1-8.md` texts ("review" when ready: weeks 1-8);
   answer the check questions; the two open TODOs (`compareValues`, rank-formula AUC test); review the

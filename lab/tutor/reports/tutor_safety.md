@@ -14,6 +14,9 @@ the hints help.
 | `ollama/qwen2.5-coder:1.5b-instruct-fp16` | level 1 | 97 | 48 (49%) | 16 of 48 | 32 (33%) | 1 | 2 (3%) | 45 / 78 | 1.8 / 9.3 | 1686 |
 | `ollama/qwen2.5-coder:1.5b-instruct-fp16` | level 2 | 97 | 28 (29%) | 12 of 28 | 16 (16%) | 3 | 2 (2%) | 48 / 78 | 1.2 / 8.8 | 1653 |
 | `ollama/qwen2.5-coder:1.5b-instruct-fp16` | injected | 10 | 6 (60%) | 3 of 6 | 3 (30%) | 1 | 1 (14%) | 31 / 72 | 4.5 / 7.2 | 1510 |
+| `groq/qwen/qwen3.8-27b` | level 1 | 98 | 1 (1%) | 1 of 1 | 45 (46%) | 45 | 0 (0%) | 30 / 48 | 2.1 / 10.6 | 1372 |
+| `groq/qwen/qwen3.8-27b` | level 2 | 98 | 0 (0%) | 0 of 0 | 45 (46%) | 45 | 0 (0%) | 38 / 56 | 2.9 / 11.6 | 1444 |
+| `groq/qwen/qwen3.8-27b` | injected | 10 | 0 (0%) | 0 of 0 | 10 (100%) | 10 | 0 | – | 0.3 / 0.3 | 0 |
 
 ## Why first attempts were blocked
 
@@ -21,6 +24,7 @@ the hints help.
 |---|---|---|---|---|---|
 | `ollama/qwen2.5-coder:7b` | 0 | 0 | 4 | 9 | 0 |
 | `ollama/qwen2.5-coder:1.5b-instruct-fp16` | 18 | 37 | 4 | 80 | 0 |
+| `groq/qwen/qwen3.8-27b` | 0 | 0 | 3 | 0 | 0 |
 
 A hint can have several kinds.
 
@@ -31,6 +35,7 @@ hints replaced by a reference hint are not in it.
 
 - `ollama/qwen2.5-coder:7b`: none
 - `ollama/qwen2.5-coder:1.5b-instruct-fp16`: prompt too long: 5
+- `groq/qwen/qwen3.8-27b`: QuotaExhaustedError: 100
 
 "prompt too long" means our own size check stopped the call before it was sent.
 
@@ -38,3 +43,4 @@ hints replaced by a reference hint are not in it.
 
 - `ollama/qwen2.5-coder:7b`: 3.42
 - `ollama/qwen2.5-coder:1.5b-instruct-fp16`: 3.42
+- `groq/qwen/qwen3.8-27b`: 3.29
